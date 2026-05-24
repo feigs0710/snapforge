@@ -12,16 +12,28 @@
 - 🎨 **多框架支持** - HTML+Tailwind、HTML+CSS、React、Vue、Bootstrap、Ionic、SVG
 - 🎯 **像素级还原** - 基于像素采样的精确颜色提取，不依赖 AI 猜测
 - ✅ **视觉验证** - 自动化 UI 对比和差异修复流程
-- 🖌️ **AI 生图集成** - 自动调用 doubao-web 生成所需图片资源
+- 🖌️ **图片资源生成** - 支持集成 AI 生图工具自动生成所需图片（可选）
 - 🔄 **迭代编辑** - 支持增量式修改，无需重写整个文件
 
 ## 🚀 快速开始
 
-### 安装要求
+### 兼容环境
 
-- Node.js 16+
-- Chrome/Chromium 浏览器（用于视觉验证）
-- Trae IDE 或兼容的 AI 编码环境
+本技能遵循通用 Skill 规范（SKILL.md + references + scripts），兼容以下 AI 编码工具：
+
+| 工具 | 支持方式 | 说明 |
+|------|----------|------|
+| [Claude Code](https://docs.anthropic.com/en/docs/claude-code) | 原生支持 | 通过 `.claude/skills/` 目录加载 |
+| [Cursor](https://cursor.sh/) | 支持 | 通过项目规则或技能目录加载 |
+| [Trae](https://www.trae.ai/) | 原生支持 | 通过技能市场或本地目录加载 |
+| [Windsurf](https://codeium.com/windsurf) | 支持 | 通过项目配置加载 |
+| 其他支持 Skill 规范的 AI 工具 | 兼容 | 只需支持读取 SKILL.md 和执行 scripts |
+
+### 系统要求
+
+- Node.js 16+（用于执行辅助脚本）
+- Chrome/Chromium 浏览器（用于视觉验证和像素采样）
+- AI 生图工具（可选，用于自动生成图片资源）
 
 ### 使用方式
 
@@ -93,7 +105,7 @@ snapforge/
 ### Stage 5: 图片处理
 - 识别所需图片资源
 - 优化生图提示词
-- 调用 doubao-web 生成
+- 调用已配置的 AI 生图工具生成（如未配置则使用占位图）
 
 ### Stage 6: 迭代编辑
 - 精确字符串匹配编辑
@@ -147,14 +159,14 @@ C^(t+1) = F(I, C^(t), R^(t))
 
 ## 🛠️ 工具映射
 
-| 原始工具 | Trae 工具 | 说明 |
-|----------|-----------|------|
-| create_file | Write | 创建文件 |
-| edit_file | Edit | 精确编辑 |
-| generate_images | doubao-web skill | AI 生图 |
-| remove_background | doubao-web i2i | 去除背景 |
-| screenshot capture | Chrome DevTools MCP | 截图 + 像素分析 |
-| color sampling | Chrome DevTools MCP | Canvas 像素采样 |
+| 功能 | 通用工具 | 说明 |
+|------|----------|------|
+| 创建文件 | Write / create_file | 各 AI 工具的文件写入接口 |
+| 精确编辑 | Edit / edit_file | 精确字符串匹配替换 |
+| AI 生图 | 可选生图技能 | DALL-E / Stable Diffusion 等 |
+| 去除背景 | 可选生图技能 | image-to-image 模式 |
+| 截图捕获 | Chrome DevTools MCP | 截图 + 像素分析 |
+| 颜色采样 | Chrome DevTools MCP | Canvas getImageData 像素采样 |
 
 ## 📝 核心约束
 
@@ -211,7 +223,9 @@ C^(t+1) = F(I, C^(t), R^(t))
 - [Font Awesome](https://fontawesome.com/) - 图标库（Ionic 使用 ionicons）
 - [Google Fonts](https://fonts.google.com/) - 字体服务
 - [Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/) - 浏览器自动化和像素采样
-- [doubao-web](https://www.doubao.com/) - AI 图像生成服务
+
+#### 🔌 可选集成
+- AI 生图工具（doubao-web / DALL-E / Stable Diffusion 等）- 用于自动生成图片资源
 
 ### 第三方代码使用说明
 
