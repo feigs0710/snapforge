@@ -181,11 +181,11 @@ Identify the input type and prepare for code generation:
 
 1. Identify all image assets needed in the page
 2. Run `node scripts/image-prompt-builder.js --description="<desc>" --context="<context>" --ratio="<ratio>"` to optimize the prompt
-3. Call an available AI image generation skill (e.g. doubao-web, DALL-E, Stable Diffusion) to generate images using the optimized prompt. If no image generation skill is available, use placeholder images instead.
+3. Call the **doubao-web** skill to generate images using the optimized prompt
 4. Embed the returned image paths into the HTML code
-5. For background removal, use the image skill's image-to-image mode with the prompt "remove background, keep the subject"
+5. For background removal, use doubao-web's image-to-image mode with the prompt "去除图片背景，保留主体"
 
-For placeholder images when generation is not available: `https://placehold.co/800x400/eee/999?text=Placeholder`
+For placeholder images when generation is not needed: `https://placehold.co/800x400/eee/999?text=Placeholder`
 
 ---
 
@@ -212,13 +212,13 @@ After each edit round, re-run Stage 3 (Visual Verification) to ensure changes ar
 
 ## Tool Mapping
 
-| Function | Tool | Notes |
+| Original Tool | Trae Tool | Notes |
 |---|---|---|
-| create file | **Write** / `create_file` | Path defaults to `index.html` |
-| edit file | **Edit** / `edit_file` | Exact string match, one edit at a time |
-| generate images | **AI image skill** (optional) | doubao-web / DALL-E / etc. Prompt optimized via `image-prompt-builder.js` |
-| remove background | **AI image skill** (optional) | image-to-image mode with "remove background" prompt |
-| retrieve option | **Read** variant file | Read `variant-A.html` etc. |
+| `create_file` | **Write** | Path defaults to `index.html` |
+| `edit_file` | **Edit** | Exact string match, one edit at a time |
+| `generate_images` | **doubao-web** skill | Prompt optimized via `image-prompt-builder.js` |
+| `remove_background` | **doubao-web** image-to-image | Upload original + "remove background" prompt |
+| `retrieve_option` | **Read** variant file | Read `variant-A.html` etc. |
 | screenshot capture | **Chrome DevTools MCP** | `take_screenshot` + `evaluate_script` for pixel analysis |
 | color sampling | **Chrome DevTools MCP** | `evaluate_script` with Canvas `getImageData` |
 
