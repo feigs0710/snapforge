@@ -179,15 +179,68 @@ C^(t+1) = F(I, C^(t), R^(t))
 
 本项目基于 [MIT License](LICENSE) 开源。
 
-## 🙏 致谢
+**MIT 许可证意味着：**
+- ✅ **商业使用** - 可以用于商业项目，包括闭源产品
+- ✅ **修改分发** - 可以自由修改代码并分发
+- ✅ **私有使用** - 可以私有使用，无需公开修改
+- ⚠️ **唯一要求** - 保留版权声明和许可证文本
 
+详见 [LICENSE](LICENSE) 文件。
+
+## 🙏 致谢与参考
+
+### 灵感来源与设计参考
+
+本项目的核心设计理念借鉴了以下开源项目和研究：
+
+#### 🎯 核心方法论
+- **[screenshot-to-code](https://github.com/ABI/screenshot-to-code)** 
+  - 借鉴了其 `edit_file` 的精确字符串匹配编辑策略
+  - 参考了截图转代码的整体工作流设计
+  
+- **UI2Code_N 研究**
+  - 采用其 UI Polishing 机制：`C^(t+1) = F(I, C^(t), R^(t))`
+  - 实现了"AI 观察自身输出 vs 原图并自我修正"的迭代优化
+
+- **RVPO (Region-based Visual Pairwise Comparison) Research**
+  - 采用区域对比而非全局 CLIP 相似度的 UI 验证方法
+  - 实现了逐区域（header、cards、features...）成对比较
+
+#### 🔧 技术栈与工具依赖
 - [Tailwind CSS](https://tailwindcss.com/) - 实用优先的 CSS 框架
-- [Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/) - 浏览器自动化
-- [doubao-web](https://www.doubao.com/) - AI 图像生成
-- RVPO Research - UI 对比验证方法论
+- [Font Awesome](https://fontawesome.com/) - 图标库（Ionic 使用 ionicons）
+- [Google Fonts](https://fonts.google.com/) - 字体服务
+- [Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/) - 浏览器自动化和像素采样
+- [doubao-web](https://www.doubao.com/) - AI 图像生成服务
+
+### 第三方代码使用说明
+
+**重要声明：**
+- 本项目**未直接复制**任何受版权保护的代码
+- 所有实现均为**原创编写**，仅参考了上述项目的**设计思路和算法理念**
+- 如果使用了任何第三方代码片段，会在对应文件中明确标注来源
+
+### 如何正确致谢
+
+如果你在学术或商业项目中使用了 snapforge：
+
+```bibtex
+@misc{snapforge2026,
+  author = {feigs0710},
+  title = {snapforge: Screenshot-to-Code AI Skill},
+  year = {2026},
+  url = {https://github.com/feigs0710/snapforge},
+  note = {MIT License}
+}
+```
 
 ---
 
 **Made with ❤️ by [feigs0710](https://github.com/feigs0710)**
 
 如果这个项目对你有帮助，请给一个 ⭐️！
+
+## 📮 联系方式
+
+- **GitHub Issues**: [提交问题或建议](https://github.com/feigs0710/snapforge/issues)
+- **Star 这个项目**: 让更多人发现它！
