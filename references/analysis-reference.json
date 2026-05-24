@@ -1,0 +1,118 @@
+{
+  "uiType": "modal",
+  "layout": {
+    "parallelRegions": ["Features|FAQ"],
+    "stickyElements": 2,
+    "gridCols": [2],
+    "viewportConstraint": "allow-hidden-scroll",
+    "regionCount": 4,
+    "contentDensity": {"left": 1.8, "right": 1.0}
+  },
+  "texts": [
+    {"id": "T001", "content": "使用指南"},
+    {"id": "T002", "content": "简单 3 步，轻松下载无水印视频与图集内容"},
+    {"id": "T003", "content": "快速开始"},
+    {"id": "T004", "content": "01"},
+    {"id": "T005", "content": "粘贴分享链接"},
+    {"id": "T006", "content": "复制抖音、快手、小红书等平台的分享链接，粘贴到输入框中"},
+    {"id": "T007", "content": "支持视频"},
+    {"id": "T008", "content": "图集"},
+    {"id": "T009", "content": "直播等内容"},
+    {"id": "T010", "content": "02"},
+    {"id": "T011", "content": "智能解析"},
+    {"id": "T012", "content": "点击解析按钮，AI 自动识别链接内容"},
+    {"id": "T013", "content": "AI 智能"},
+    {"id": "T014", "content": "高速解析"},
+    {"id": "T015", "content": "极速识别"},
+    {"id": "T016", "content": "03"},
+    {"id": "T017", "content": "预览并下载"},
+    {"id": "T018", "content": "查看解析结果，选择需要的一键或批量本地保存"},
+    {"id": "T019", "content": "原画质"},
+    {"id": "T020", "content": "无水印"},
+    {"id": "T021", "content": "批量下载"},
+    {"id": "T022", "content": "功能亮点"},
+    {"id": "T023", "content": "原画屏下载"},
+    {"id": "T024", "content": "最高支持1080P 原画质"},
+    {"id": "T025", "content": "AI 语音识别"},
+    {"id": "T026", "content": "自动提取视频语音文字"},
+    {"id": "T027", "content": "无水印保存"},
+    {"id": "T028", "content": "去除水印，干净无痕"},
+    {"id": "T029", "content": "批量下载"},
+    {"id": "T030", "content": "支持视频/图集批量下载"},
+    {"id": "T031", "content": "多平台支持"},
+    {"id": "T032", "content": "覆盖主流短视频平台"},
+    {"id": "T033", "content": "安全稳定"},
+    {"id": "T034", "content": "多重加密保障数据成功导率"},
+    {"id": "T035", "content": "常见问题"},
+    {"id": "T036", "content": "1. 支持哪些平台？"},
+    {"id": "T037", "content": "目前支持抖音、快手、小红书、B站等主流短视频及社交平台，持续更新中..."},
+    {"id": "T038", "content": "2. 下载的视频有水印吗？"},
+    {"id": "T039", "content": "本工具采用先进的去水印技术，确保您下载的视频均为无水印原画质版本。"},
+    {"id": "T040", "content": "3. 解析失败怎么办？"},
+    {"id": "T041", "content": "请检查链接是否正确、是否已过期，或者尝试重新获取分享链接。如问题依旧请联系客服。"},
+    {"id": "T042", "content": "4. 批量下载如何使用？"},
+    {"id": "T043", "content": "在解析结果页面勾选多个资源，点击「批量下载」即可同时下载所有选中内容。"},
+    {"id": "T044", "content": "小提示"},
+    {"id": "T045", "content": "确保分享链接已完整复制，部分平台需要复制「分享链接」而非「页面链接」哦"},
+    {"id": "T046", "content": "遇到问题？"},
+    {"id": "T047", "content": "联系客服"}
+  ],
+  "colors": [
+    {"tailwind": "teal-500", "hex": "#14b8a6", "usage": "primary"},
+    {"tailwind": "cyan-500", "hex": "#06b6d4", "usage": "step1-accent"},
+    {"tailwind": "blue-500", "hex": "#3b82f6", "usage": "step2-accent"},
+    {"tailwind": "purple-500", "hex": "#a855f7", "usage": "step3-accent"},
+    {"tailwind": "gray-800", "hex": "#1f2937", "usage": "heading-text"},
+    {"tailwind": "gray-500", "hex": "#6b7280", "usage": "body-text"},
+    {"tailwind": "gray-200", "hex": "#e5e7eb", "usage": "border"},
+    {"tailwind": "gray-100", "hex": "#f3f4f6", "usage": "light-border"}
+  ],
+  "components": [
+    {"name": "StepCard", "count": 3, "identifiers": ["step-card", "StepCard", "步骤"]},
+    {"name": "FeatureItem", "count": 6, "identifiers": ["feature-item", "FeatureItem", "功能"]},
+    {"name": "FAQItem", "count": 4, "identifiers": ["faq-item", "FAQItem", "常见问题"]},
+    {"name": "Tag", "count": 9, "identifiers": ["rounded-full", "标签"]},
+    {"name": "SectionHeader", "count": 3, "identifiers": ["快速开始", "功能亮点", "常见问题"]}
+  ],
+  "interactions": 5,
+  "componentStates": {
+    "button": ["hover", "active"],
+    "card": ["hover"],
+    "accordion": ["collapsed", "expanded"]
+  },
+  "accessibility": {
+    "minContrastRatio": 4.5,
+    "requiredAriaRoles": ["dialog"],
+    "focusTrapRequired": true,
+    "keyboardOperable": true
+  },
+  "animations": {
+    "modalEntrance": "none",
+    "transitionDuration": "200ms",
+    "hasScrollTrigger": false
+  },
+  "icons": [
+    {"usage": "close-button", "library": "fa", "name": "fa-times"},
+    {"usage": "step1-icon", "library": "fa", "name": "fa-link"},
+    {"usage": "step2-icon", "library": "fa", "name": "fa-search"},
+    {"usage": "step3-icon", "library": "fa", "name": "fa-download"},
+    {"usage": "header-icon", "library": "fa", "name": "fa-book-open"},
+    {"usage": "section-rocket", "library": "fa", "name": "fa-rocket"}
+  ],
+  "stackingLayers": [
+    {"element": "modal-overlay", "zIndex": 40},
+    {"element": "modal-content", "zIndex": 50}
+  ],
+  "proportionSpecs": {
+    "maxContainerPadding": 5,
+    "maxIconSize": 12,
+    "maxMargin": 3,
+    "referenceSizes": {
+      "stepCard": {"minHeight": 220, "padding": 16},
+      "iconContainer": {"size": 48}
+    }
+  },
+  "customRules": {
+    "balance": {"enableDensityCheck": true}
+  }
+}

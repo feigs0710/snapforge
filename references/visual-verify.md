@@ -1,19 +1,40 @@
-# Visual Verification Protocol — 视觉验证对比协议
+# Visual Verification Protocol — 视觉验证对比协议 v3.0
+
+> ⚠️ **CRITICAL RULE**: AI self-grading is PROHIBITED. All scores MUST come from `visual-score.js` objective output.
+> Any "区域匹配度" or "视觉对比百分比" written by AI without script output = SELF_GRADING violation (-10 points).
+> See `references/examples/objective-scoring-example.md` for the correct format.
 
 > 生成代码后，自动对比原图与生成页面的视觉差异，并迭代修复。
-> 灵感来源：UI2Code_N 的 UI Polishing 机制 — 让 AI "观察"自己代码渲染出来的样子与原图的偏差，进行自我纠错。
+> **v3.0 变更**: 7维评分体系 + allow-hidden-scroll视口模式 + 多框架事件检测。
 
 ---
 
-## 核心理念：UI Polishing 循环
+## ⚠️ 核心原则：禁止自评自报
+
+**AI 自评是虚假验证！** 以下行为被严格禁止：
+
+| ❌ 禁止行为 | ✅ 正确做法 |
+|------------|-----------|
+| AI 写"97.6% 优秀" | 运行 `visual-score.js` 获取客观分数 |
+| AI 写"完美匹配" | 运行 Lighthouse 获取可量化指标 |
+| AI 自己打勾✅ | 用脚本检测 DOM 结构差异 |
+| AI 写"视觉对比报告" | 用脚本输出 JSON 评分报告 |
+
+**违规惩罚**: 自评自报 → 最终评分扣10分 (`SELF_GRADING` 惩罚)
+
+---
+
+## 核心理念：UI Polishing 循环 + 客观评分
 
 传统 screenshot-to-code 工具的致命缺陷是：**AI 看不到自己生成的页面长什么样**。
 
 UI2Code_N 的突破性发现：
 > 系统将生成的代码渲染后截图 R^(t)，连同原图 I 一起输入回大模型，让模型"观察"偏差并自我纠错：C^(t+1) = F(I, C^(t), R^(t))
 
-在 snapforge 中，我们通过 Chrome DevTools MCP 实现这个循环：
-1. 截图生成页面 → 2. AI 视觉对比原图和渲染结果 → 3. 识别差异 → 4. 修复代码 → 5. 重新截图验证
+在 snapforge v3.0 中，我们通过三层验证实现这个循环：
+1. **客观评分引擎** (`visual-score.js`) — 可量化、可复现的7维评分
+2. **Lighthouse 审计** — 行业标准的可访问性/SEO/最佳实践评分
+3. **AI 视觉反馈** — 补充性观察，发现自动化工具遗漏的差异
 
 **关键洞察**（来自 RVPO 研究）：CLIP 全局相似度对 UI 对比无效，因为 UI 包含复杂的语义层级结构和像素级 DOM 约束。必须采用**分区域成对比较**而非全局打分。
 
@@ -31,7 +52,61 @@ LLM 视觉理解存在以下局限：
 
 ---
 
-## 验证流程（5 Phases）
+## 验证流程（7 Phases — 含客观评分）
+
+### Phase 0: 客观评分引擎 (MANDATORY — 第一优先级)
+
+> **这是最关键的步骤！必须在任何AI主观判断之前运行！**
+
+运行客观评分引擎获取量化分数：
+
+```bash
+node scripts/visual-score.js --html=index.html --reference=references/analysis-reference.json --output=.
+```
+
+**评分维度 (7维100分)**:
+
+| 维度 | 满分 | 检测内容 |
+|------|------|----------|
+| Layout Structure | 12 | 并列布局、Sticky/Fixed定位、Grid使用、区域数量、区域标记、分割线 |
+| Viewport Integrity | 12 | 溢出策略、间距一致性、视口约束 |
+| Component Proportion | 8 | 容器内边距、图标尺寸、边距使用、边框可见性 |
+| Visual Balance | 8 | 宽度分布、间距均匀性、内容密度平衡 |
+| Text Fidelity | 25 | 文本精确匹配(零容差) |
+| Color & Detail | 20 | Tailwind类在HTML属性中的存在性、border-radius、阴影、分割线 |
+| Interaction Readiness | 15 | 事件处理(onclick/addEventListener/React/Vue)、CSS Transition、Hover状态、JS函数 |
+
+**门禁阈值**:
+
+| 状态 | 分数范围 | 可交付？ |
+|------|----------|---------|
+| 🏆 EXCELLENT | 90-100 | ✅ |
+| ✅ PASS | 80-89 | ✅ |
+| ⚠️ CONDITIONAL | 60-79 | ❌ 需修复 |
+| 🚫 BLOCKED | 0-59 | ❌ 必须修复 |
+
+### Phase 0.5: Lighthouse 审计 (MANDATORY — 第二优先级)
+
+> 使用 Chrome DevTools MCP 的 `lighthouse_audit` 工具获取行业标准评分。
+
+运行 Lighthouse 审计：
+
+```
+Chrome DevTools MCP → lighthouse_audit
+```
+
+**关键审计维度**:
+
+| 维度 | 及格线 | 优秀线 | 说明 |
+|------|--------|--------|------|
+| Accessibility | ≥80 | ≥95 | 可访问性（对比度、ARIA、语义标签） |
+| Best Practices | ≥80 | ≥95 | 最佳实践（HTTPS、控制台错误、废弃API） |
+| SEO | ≥80 | ≥95 | 搜索引擎优化（meta标签、标题、描述） |
+
+**Lighthouse 评分惩罚**:
+- Accessibility < 80 → P1 问题
+- 任何维度 < 50 → P0 问题
+- 所有维度 ≥ 90 → 额外加分 (在AI视觉反馈中体现)
 
 ### Phase 1: 截图捕获
 
@@ -121,52 +196,66 @@ function avgColor(x, y, w, h) {
 - 装饰元素遗漏（如小箭头、分割线、背景图案）
 - 交互状态差异（如 hover 效果、展开/折叠状态）
 
-#### 3c. 输出标准化差异报告
+#### 3c. 读取客观评分报告（禁止 AI 自写差异报告）
 
-按以下 JSON 格式输出差异报告（这是强制格式，确保差异可追踪、可修复）：
+> ⚠️ **禁止 AI 自行编写区域匹配度或差异报告！** 所有评分必须来自 `visual-score.js` 的 JSON 输出。
 
+**正确流程**：
+
+1. **运行客观评分引擎**（如 Phase 0 未运行，则在此运行）：
+   ```bash
+   node scripts/visual-score.js --html=index.html --reference=references/analysis-reference.json --output=.
+   ```
+
+2. **读取 `visual-score-report.json`**，引用其中的客观数据：
+   ```json
+   {
+     "totalScore": 72,
+     "gateStatus": "CONDITIONAL",
+     "summary": {
+       "p0Issues": ["step1-number-bg: background-color ΔE=95.2 (cyan-500 vs blue-500)"],
+       "p1Issues": ["header spacing: gap 8px vs 16px"]
+     },
+     "scores": {
+       "layout":       { "score": 8,  "maxScore": 12 },
+       "viewport":     { "score": 10, "maxScore": 12 },
+       "proportion":   { "score": 6,  "maxScore": 8 },
+       "balance":      { "score": 5,  "maxScore": 8 },
+       "text":         { "score": 22, "maxScore": 25 },
+       "colorDetail":  { "score": 10, "maxScore": 20 },
+       "interaction":  { "score": 8,  "maxScore": 15 }
+     }
+   }
+   ```
+
+3. **引用报告数据**（而非 AI 自行编造）：
+   - 引用 `totalScore` 和 `gateStatus` 说明当前质量等级
+   - 引用 `summary.p0Issues` 列出必须修复的问题
+   - 引用 `summary.p1Issues` 列出应该修复的问题
+   - 引用各维度分数定位薄弱环节
+
+4. **解读惩罚项并建议修复**：
+   - 根据各维度的扣分项，给出具体的代码修复建议
+   - 例如：`colorAndDetail` 仅 10/20 → 检查 `summary.p0Issues` 中的颜色偏差项 → 建议将 `bg-blue-500` 改为 `bg-cyan-500`
+
+5. **修复后重新运行**验证改善：
+   ```bash
+   node scripts/visual-score.js --html=index.html --reference=references/analysis-reference.json --output=.
+   ```
+   确认 `totalScore` 提升、`gateStatus` 达到 PASS 或以上。
+
+**违规示例**（绝对禁止）：
 ```json
+// ❌ AI 自写的"差异报告" — SELF_GRADING 违规！
 {
-  "timestamp": "2024-01-01T12:00:00",
   "regions": [
-    {
-      "name": "header",
-      "status": "match|partial_mismatch|mismatch",
-      "differences": [
-        {
-          "element": "header-icon-color",
-          "property": "color",
-          "original": "rgb(23,191,185)",
-          "generated": "rgb(20,184,166)",
-          "tailwind_original": "teal-500",
-          "tailwind_generated": "teal-500",
-          "deltaE": 8.5,
-          "priority": "P1",
-          "fix": "无需修改，ΔE在容差范围内"
-        },
-        {
-          "element": "step1-number-bg",
-          "property": "background-color",
-          "original": "rgb(9,181,192)",
-          "generated": "rgb(59,130,246)",
-          "tailwind_original": "cyan-500",
-          "tailwind_generated": "blue-500",
-          "deltaE": 95.2,
-          "priority": "P0",
-          "fix": "将 bg-blue-500 改为 bg-cyan-500"
-        }
-      ]
-    }
+    { "name": "header", "status": "match", "differences": [] }
   ],
-  "summary": {
-    "total_differences": 5,
-    "P0_count": 2,
-    "P1_count": 2,
-    "P2_count": 1,
-    "needs_repair": true
-  }
+  "summary": { "total_differences": 0, "needs_repair": false }
 }
 ```
+
+**正确示例**：引用 `visual-score-report.json` 的输出数据，参见 `references/examples/objective-scoring-example.md`。
 
 ### Phase 4: 差异修复
 
@@ -192,17 +281,17 @@ function avgColor(x, y, w, h) {
 
 > 借鉴 UI2Code_N 的迭代打磨机制：C^(t+1) = F(I, C^(t), R^(t))
 
-修复后重新截图验证，直到满足以下条件之一：
-- 所有 P0 差异已修复
+修复后重新运行客观评分引擎验证，直到满足以下条件之一：
+- `visual-score-report.json` 的 `gateStatus` 达到 PASS 或以上
 - 已执行 3 轮修复循环（防止无限迭代）
 - 用户确认满意
 
 **每轮循环的步骤**：
 1. 修复代码（Edit 工具）
-2. 重新截图生成页面
-3. 像素采样对比修复区域
-4. AI 视觉反馈确认修复效果
-5. 更新差异报告
+2. 重新运行 `visual-score.js` 获取新的 `visual-score-report.json`
+3. 读取 JSON 输出，对比 `totalScore` 是否提升
+4. AI 视觉反馈确认修复效果（补充性观察）
+5. 如果 `gateStatus` 仍为 CONDITIONAL 或 BLOCKED，继续修复 `p0Issues` 和 `p1Issues`
 
 ---
 
@@ -281,4 +370,4 @@ function findClosestTailwind(r, g, b) {
 4. 文字内容差异零容差，必须逐字核对
 5. 验证循环最多 3 轮，防止无限迭代
 6. **AI 视觉反馈是必须步骤** — 不仅要像素采样，还要让 AI 用视觉能力直接观察对比结果
-7. 差异报告必须按标准化 JSON 格式输出，确保差异可追踪、可修复
+7. 差异评分必须来自 `visual-score.js` 输出的 `visual-score-report.json`，禁止 AI 自行编写差异报告（SELF_GRADING 违规）

@@ -92,3 +92,89 @@ node scripts/design-system.js get --id=<id>
 - **始终提取**：分析截图时，始终提取设计令牌
 - **询问用户**：提取完成后，询问用户是否要保存设计系统以供复用
 - **复用优先**：如果用户已有保存的设计系统，优先使用而非重新提取
+
+---
+
+## 🔗 From Analysis Report to Code Tokens (分析报告 → 代码令牌桥接)
+
+After completing Layer 5 (Visual Styles) in the structured analysis template (v3.1),
+extract tokens and inject them into the code using the mapping below.
+
+### For Tailwind CSS
+
+```html
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          primary: '#14b8a6',        // from color-primary token
+          'primary-hover': '#0d9488',
+          surface: '#ffffff',
+          'text-primary': '#111827',
+        },
+        borderRadius: {
+          card: '12px',              // from Layer 5.4
+          button: '9999px',
+        },
+        spacing: {
+          'section-gap': '24px',     // from Layer 5.3
+        }
+      }
+    }
+  }
+</script>
+```
+
+### For CSS Variables
+
+```css
+:root {
+  /* from Layer 5.1 color tokens */
+  --color-primary: #14b8a6;
+  --color-primary-hover: #0d9488;
+  /* from Layer 5.2 typography */
+  --font-size-h1: 1.25rem;
+  --font-weight-h1: 700;
+  /* from Layer 5.3 spacing */
+  --spacing-section: 24px;
+  --spacing-card: 20px;
+}
+```
+
+### Mapping Table: Analysis Template Field → Code Token
+
+| Layer 5 字段 | Tailwind 写法 | CSS Variable 写法 |
+|---|---|---|
+| color-primary HEX | `colors.primary` in config | `--color-primary` |
+| color-accent HEX | `colors.accent` in config | `--color-accent` |
+| 圆角-容器/卡片 | `borderRadius.card` | `--radius-card` |
+| 圆角-按钮/标签 | `borderRadius.button` | `--radius-button` |
+| 间距-区域间间距 | `spacing.section-gap` | `--spacing-section` |
+| 间距-卡片内边距 | `spacing.card-padding` | `--spacing-card` |
+| 字号-主标题 | `fontSize.h1` in config | `--font-size-h1` |
+| 字号-正文 | `fontSize.body` in config | `--font-size-body` |
+| 字重-标题 | `fontWeight.heading` in config | `--font-weight-heading` |
+
+### Dark Mode Token Mapping
+
+When the analysis report identifies a dark theme (Layer 0 platform detection), 
+create a corresponding dark token set:
+
+```css
+:root {
+  --color-primary: #14b8a6;
+  --color-surface: #ffffff;
+  --color-text: #111827;
+}
+.dark {
+  --color-primary: #2dd4bf;     /* lighter for dark bg */
+  --color-surface: #1f2937;
+  --color-text: #f9fafb;
+}
+```
+
+Or with Tailwind:
+```html
+<div class="bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+```

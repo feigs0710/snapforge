@@ -1,0 +1,258 @@
+{
+  "version": "3.0",
+  "engineType": "Universal Visual Scoring Engine",
+  "timestamp": "2026-05-24T11:53:11.819Z",
+  "uiType": "modal",
+  "totalScore": 90,
+  "maxScore": 100,
+  "percentage": 90,
+  "gateStatus": "EXCELLENT",
+  "thresholds": {
+    "excellent": 90,
+    "pass": 80,
+    "blocked": 60
+  },
+  "scores": {
+    "layout": {
+      "score": 12,
+      "maxScore": 12,
+      "details": [
+        {
+          "check": "并列布局存在",
+          "status": "PASS",
+          "points": "+5"
+        },
+        {
+          "check": "定位元素 (2 sticky, 1 fixed)",
+          "status": "PASS",
+          "points": "+4"
+        },
+        {
+          "check": "Grid布局 (2)",
+          "status": "PASS",
+          "points": "+3"
+        },
+        {
+          "check": "区域数量 (4)",
+          "status": "PASS",
+          "points": "+3"
+        },
+        {
+          "check": "分割线存在",
+          "status": "PASS",
+          "points": "+2"
+        },
+        {
+          "check": "Region Marker (0)",
+          "status": "FAIL",
+          "points": "+0"
+        }
+      ],
+      "penalties": [
+        {
+          "check": "缺少Region Marker注释",
+          "penalty": "-3",
+          "severity": "P1"
+        }
+      ]
+    },
+    "viewport": {
+      "score": 12,
+      "maxScore": 12,
+      "details": [
+        {
+          "check": "Overflow策略",
+          "status": "PASS",
+          "points": "+5"
+        },
+        {
+          "check": "分层Overflow策略 (外层hidden + 内层auto+scrollbar-hide)",
+          "status": "PASS",
+          "points": "+2"
+        },
+        {
+          "check": "Spacing合理",
+          "status": "PASS",
+          "points": "+3"
+        }
+      ],
+      "penalties": []
+    },
+    "proportion": {
+      "score": 8,
+      "maxScore": 8,
+      "details": [
+        {
+          "check": "容器Padding合理 (3个容器)",
+          "status": "PASS",
+          "points": "+3"
+        },
+        {
+          "check": "图标尺寸合理 (14个, 最大12)",
+          "status": "PASS",
+          "points": "+3"
+        },
+        {
+          "check": "Margin合理",
+          "status": "PASS",
+          "points": "+2"
+        },
+        {
+          "check": "边框可见性",
+          "status": "PASS",
+          "points": "+2"
+        }
+      ],
+      "penalties": []
+    },
+    "balance": {
+      "score": 8,
+      "maxScore": 8,
+      "details": [
+        {
+          "check": "宽度分配 (非均匀)",
+          "status": "PASS",
+          "points": "+5"
+        },
+        {
+          "check": "Spacing基本一致 (2种)",
+          "status": "PASS",
+          "points": "+2.5"
+        },
+        {
+          "check": "内容分布差异较大",
+          "status": "PARTIAL",
+          "points": "+1"
+        }
+      ],
+      "penalties": []
+    },
+    "text": {
+      "score": 25,
+      "maxScore": 25,
+      "details": [
+        {
+          "check": "文本匹配 (45精确 + 2模糊 / 47总计)",
+          "status": "PASS",
+          "points": "+24.6"
+        }
+      ],
+      "penalties": []
+    },
+    "colorDetail": {
+      "score": 14,
+      "maxScore": 20,
+      "details": [
+        {
+          "check": "颜色 teal-500",
+          "status": "PASS",
+          "points": "+1.1"
+        },
+        {
+          "check": "颜色 cyan-500",
+          "status": "PASS",
+          "points": "+1.1"
+        },
+        {
+          "check": "颜色 blue-500",
+          "status": "PASS",
+          "points": "+1.1"
+        },
+        {
+          "check": "颜色 purple-500",
+          "status": "PASS",
+          "points": "+1.1"
+        },
+        {
+          "check": "颜色 gray-800",
+          "status": "PASS",
+          "points": "+1.1"
+        },
+        {
+          "check": "颜色 gray-500",
+          "status": "PASS",
+          "points": "+1.1"
+        },
+        {
+          "check": "颜色 gray-200",
+          "status": "PASS",
+          "points": "+1.1"
+        },
+        {
+          "check": "颜色 gray-100",
+          "status": "PASS",
+          "points": "+1.1"
+        },
+        {
+          "check": "区域分隔存在",
+          "status": "PASS",
+          "points": "+2"
+        },
+        {
+          "check": "圆角种类过多 (6种)",
+          "status": "PARTIAL",
+          "points": "+1"
+        },
+        {
+          "check": "阴影层次 (13处)",
+          "status": "PASS",
+          "points": "+2"
+        }
+      ],
+      "penalties": []
+    },
+    "interaction": {
+      "score": 11,
+      "maxScore": 15,
+      "details": [
+        {
+          "check": "事件处理 (5个)",
+          "status": "PASS",
+          "points": "+4"
+        },
+        {
+          "check": "CSS Transition",
+          "status": "PASS",
+          "points": "+3"
+        },
+        {
+          "check": "Hover状态",
+          "status": "FAIL",
+          "points": "+0"
+        },
+        {
+          "check": "JS函数 (2个)",
+          "status": "PASS",
+          "points": "+4"
+        }
+      ],
+      "penalties": [
+        {
+          "check": "缺少Hover状态",
+          "penalty": "-4",
+          "severity": "P1"
+        }
+      ]
+    }
+  },
+  "summary": {
+    "p0Issues": 0,
+    "p1Issues": 2,
+    "totalPenalties": 2,
+    "canDeliver": true,
+    "requiresRepair": false,
+    "criticalIssues": []
+  },
+  "penalties": [
+    {
+      "check": "缺少Region Marker注释",
+      "penalty": "-3",
+      "severity": "P1"
+    },
+    {
+      "check": "缺少Hover状态",
+      "penalty": "-4",
+      "severity": "P1"
+    }
+  ]
+}

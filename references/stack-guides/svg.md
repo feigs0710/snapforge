@@ -110,3 +110,40 @@ No external dependencies needed. Pure SVG + HTML + CSS.
   <text x="100" y="115" text-anchor="middle" font-family="system-ui" font-weight="bold" font-size="64" fill="white">S</text>
 </svg>
 ```
+
+---
+
+## ❌ Anti-Patterns to Avoid (常见错误，禁止出现)
+
+### 布局类
+- ❌ 用 `position: absolute` 实现本可用 flex 的并列布局
+- ❌ 给不需要滚动的模态框内容加 `overflow-y-auto`（会破坏一屏展示）
+- ❌ 忘记给 sticky/fixed 元素设置 z-index，导致被内容覆盖
+- ❌ SVG 内用固定 `width`/`height` 而不设 `viewBox`（无法响应式缩放）
+
+### 颜色类
+- ❌ 用 `fill-opacity` 或 `rgba()` 设置文字填充色（对比度不可预测）
+- ❌ 在深色背景上用浅色 SVG 文字（如 `fill="#a5b4fc"` on `fill="#4f46e5"`），对比度不足
+
+### 交互类
+- ❌ SVG 按钮缺少 `role="button"` 和 `tabindex="0"`（键盘用户无法聚焦）
+- ❌ SVG 交互元素缺少 `focus-visible` 轮廓样式
+- ❌ Modal 关闭后不恢复焦点到触发按钮
+
+### 语义类
+- ❌ 用 `<div>` 做按钮而不用 `<button>` 或 `role="button"`（丢失键盘可操作性）
+- ❌ SVG 图标缺少 `<title>` 子元素或 `aria-label`（屏幕阅读器无法识别操作）
+- ❌ 装饰性 SVG 未加 `aria-hidden="true"`
+
+---
+
+## ✅ Accessibility Checklist (生成代码前必须确认)
+
+- [ ] 所有 `<img>` 有 `alt` 属性（装饰性图片用 `alt=""`）
+- [ ] 所有 SVG 图标有 `<title>` 子元素或父元素有 `aria-label`
+- [ ] 装饰性 SVG 添加 `aria-hidden="true"`
+- [ ] SVG 交互元素有 `role="button"` + `tabindex="0"` + `focus-visible` 样式
+- [ ] 颜色对比度：正文文字 ≥ 4.5:1，大字体 ≥ 3:1
+- [ ] 不单独依赖颜色传达状态（如错误状态同时有图标+文字+边框颜色）
+- [ ] 所有 hover 状态同时有对应的 focus-visible 样式
+- [ ] 跳过导航链接（skip link）在有导航栏的长页面中存在

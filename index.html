@@ -1,212 +1,434 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>使用指南 - Feigs Media Extractor</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"></link>
-<style>
-body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
-.modal-overlay { backdrop-filter: blur(4px); }
-.step-number { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>使用指南 - Feigs Media Extractor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+        }
+        .modal-overlay {
+            backdrop-filter: blur(3px);
+        }
+        .step-card {
+            transition: transform 0.2s ease-out;
+        }
+        .step-card:hover {
+            transform: translateY(-2px);
+        }
+        .faq-item {
+            transition: background-color 0.15s ease;
+        }
+        .faq-item:hover {
+            background-color: #f9fafb;
+        }
+        .faq-arrow {
+            transition: transform 0.3s ease-in-out;
+        }
+        .close-btn {
+            transition: all 0.15s ease;
+        }
+        .close-btn:hover {
+            background-color: #f3f4f6;
+            color: #4b5563;
+        }
+        .link-teal {
+            transition: all 0.15s ease;
+        }
+        .link-teal:hover {
+            color: #0d9488;
+            text-decoration: underline;
+        }
+        .link-gray {
+            transition: all 0.15s ease;
+        }
+        .link-gray:hover {
+            color: #374151;
+        }
+        
+        /* 隐藏滚动条但保留滚动功能 */
+        .scrollbar-hide {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;  /* Chrome, Safari, Opera */
+        }
+    </style>
 </head>
-<body class="bg-gray-100 min-h-screen">
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
 
-<div id="modal-backdrop" class="fixed inset-0 bg-black/30 modal-overlay z-50 flex items-center justify-center p-4">
-<div class="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[85vh] overflow-y-auto relative">
+    <!-- 遮罩层 -->
+    <div id="modal-overlay" class="fixed inset-0 bg-black/15 modal-overlay z-50 flex items-center justify-center p-4">
 
-  <div class="sticky top-0 bg-white rounded-t-xl px-8 pt-7 pb-5 border-b border-gray-100 z-10 flex items-start justify-between">
-    <div class="flex gap-4">
-      <div class="w-11 h-11 rounded-lg bg-teal-50 flex items-center justify-center flex-shrink-0 mt-0.5">
-        <i class="fas fa-book-open text-teal-500 text-lg"></i>
-      </div>
-      <div>
-        <h2 class="text-xl font-semibold text-gray-900">使用指南</h2>
-        <p class="text-sm text-gray-500 mt-1">简单 3 步，轻松下载无水印视频与原图内容</p>
-      </div>
+        <!-- Modal容器 - 一屏完整展示 -->
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[960px] max-h-[90vh] overflow-hidden relative flex flex-col">
+
+            <!-- ══════════════════════════════════════════════════ -->
+            <!-- [Region 1] Header - Sticky Top -->
+            <!-- ══════════════════════════════════════════════════ -->
+            <div class="sticky top-0 bg-white rounded-t-2xl px-8 pt-8 pb-5 border-b border-gray-100 z-10 flex items-start justify-between">
+                <div class="flex items-center gap-3">
+                    <!-- 图标容器 -->
+                    <div class="w-10 h-10 bg-teal-50 rounded-lg flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-book-open text-teal-500 text-lg"></i>
+                    </div>
+                    <!-- 标题组 -->
+                    <div>
+                        <h1 class="text-xl font-semibold text-gray-800">使用指南</h1>
+                        <p class="text-sm text-gray-500 mt-1">简单 3 步，轻松下载无水印视频与图集内容</p>
+                    </div>
+                </div>
+                <!-- 关闭按钮 -->
+                <button onclick="document.getElementById('modal-overlay').style.display='none'" 
+                        class="close-btn w-8 h-8 rounded-full flex items-center justify-center text-gray-400 cursor-pointer">
+                    <i class="fas fa-times text-base"></i>
+                </button>
+            </div>
+
+            <!-- 主内容区域 - 允许内部滚动但隐藏滚动条 -->
+            <div class="flex-1 overflow-y-auto px-8 py-5 space-y-4 scrollbar-hide">
+
+                <!-- ══════════════════════════════════════════════════ -->
+                <!-- [Region 2] QuickStart Section -->
+                <!-- ══════════════════════════════════════════════════ -->
+                <section>
+                    <!-- 区块标题 -->
+                    <div class="flex items-center gap-2 mb-5">
+                        <i class="fas fa-rocket text-blue-500 text-sm"></i>
+                        <span class="font-medium text-gray-800 text-sm">快速开始</span>
+                    </div>
+
+                    <!-- 步骤卡片容器 - Flex Row 水平排列 -->
+                    <div class="flex items-center gap-4">
+
+                        <!-- [StepCard 01] 粘贴分享链接 -->
+                        <div class="flex-1 relative bg-[#f6fbfa] rounded-xl p-4 step-card border border-gray-200 min-h-[220px]">
+                            <!-- 编号徽章 - 绝对定位左上角 -->
+                            <div class="absolute -top-3 -left-3 w-9 h-9 bg-cyan-500 rounded-full
+                                        flex items-center justify-center text-white font-bold text-xs shadow-md">
+                                01
+                            </div>
+
+                            <!-- 图标容器 - 居中紧凑 -->
+                            <div class="mt-2 mb-2 flex justify-center">
+                                <div class="w-12 h-12 bg-white rounded-lg shadow-sm flex items-center justify-center
+                                            border border-gray-200">
+                                    <i class="fas fa-link text-2xl text-cyan-500"></i>
+                                </div>
+                            </div>
+                            
+                            <!-- 标题 -->
+                            <h3 class="text-center font-bold text-gray-800 text-sm mb-2">粘贴分享链接</h3>
+                            
+                            <!-- 描述 -->
+                            <p class="text-xs text-gray-500 text-center leading-relaxed mb-4">
+                                复制抖音、快手、小红书等平台的<br>分享链接，粘贴到输入框中
+                            </p>
+                            
+                            <!-- 标签组 -->
+                            <div class="flex flex-wrap gap-2 justify-center">
+                                <span class="px-2.5 py-1 bg-white text-gray-600 text-xs rounded-full border border-gray-200">支持视频</span>
+                                <span class="px-2.5 py-1 bg-white text-gray-600 text-xs rounded-full border border-gray-200">图集</span>
+                                <span class="px-2.5 py-1 bg-white text-gray-600 text-xs rounded-full border border-gray-200">直播等内容</span>
+                            </div>
+                        </div>
+
+                        <!-- 箭头 1 → -->
+                        <div class="flex-shrink-0 text-cyan-400 text-lg mt-10">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+
+                        <!-- [StepCard 02] 智能解析 -->
+                        <div class="flex-1 relative bg-[#f8fbff] rounded-xl p-4 step-card border border-blue-200 min-h-[220px]">
+                            <div class="absolute -top-3 -left-3 w-9 h-9 bg-blue-500 rounded-full
+                                        flex items-center justify-center text-white font-bold text-xs shadow-md">
+                                02
+                            </div>
+
+                            <div class="mt-2 mb-2 flex justify-center">
+                                <div class="w-12 h-12 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg shadow-sm flex items-center justify-center
+                                            border border-blue-200">
+                                    <i class="fas fa-search text-2xl text-blue-500"></i>
+                                </div>
+                            </div>
+                            
+                            <h3 class="text-center font-bold text-gray-800 text-sm mb-2">智能解析</h3>
+                            
+                            <p class="text-xs text-gray-500 text-center leading-relaxed mb-4">
+                                点击解析按钮，AI 自动识别链接内容
+                            </p>
+                            
+                            <div class="flex flex-wrap gap-2 justify-center">
+                                <span class="px-2.5 py-1 bg-blue-50 text-blue-600 text-xs rounded-full border border-blue-200">AI 智能</span>
+                                <span class="px-2.5 py-1 bg-blue-50 text-blue-600 text-xs rounded-full border border-blue-200">高速解析</span>
+                                <span class="px-2.5 py-1 bg-blue-50 text-blue-600 text-xs rounded-full border border-blue-200">极速识别</span>
+                            </div>
+                        </div>
+
+                        <!-- 箭头 2 → -->
+                        <div class="flex-shrink-0 text-blue-400 text-lg mt-10">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+
+                        <!-- [StepCard 03] 预览并下载 -->
+                        <div class="flex-1 relative bg-[#faf5ff] rounded-xl p-4 step-card border border-purple-200 min-h-[220px]">
+                            <div class="absolute -top-3 -left-3 w-9 h-9 bg-purple-500 rounded-full
+                                        flex items-center justify-center text-white font-bold text-xs shadow-md">
+                                03
+                            </div>
+
+                            <div class="mt-2 mb-2 flex justify-center">
+                                <div class="w-12 h-12 bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg shadow-sm flex items-center justify-center
+                                            border border-purple-200">
+                                    <i class="fas fa-download text-2xl text-purple-500"></i>
+                                </div>
+                            </div>
+                            
+                            <h3 class="text-center font-bold text-gray-800 text-sm mb-2">预览并下载</h3>
+                            
+                            <p class="text-xs text-gray-500 text-center leading-relaxed mb-4">
+                                查看解析结果，选择需要的<br>一键或批量本地保存
+                            </p>
+                            
+                            <div class="flex flex-wrap gap-2 justify-center">
+                                <span class="px-2.5 py-1 bg-purple-50 text-purple-600 text-xs rounded-full border border-purple-200">原画质</span>
+                                <span class="px-2.5 py-1 bg-purple-50 text-purple-600 text-xs rounded-full border border-purple-200">无水印</span>
+                                <span class="px-2.5 py-1 bg-purple-50 text-purple-600 text-xs rounded-full border border-purple-200">批量下载</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- 分割线：快速开始 ↔ 功能区域 -->
+                <div class="border-t border-gray-100"></div>
+
+                <!-- ══════════════════════════════════════════════════ -->
+                <!-- [Region 3] Main Content - ⚠️ 关键! Flex Row 左右并排 -->
+                <!-- ══════════════════════════════════════════════════ -->
+                <div class="flex gap-6">
+
+                    <!-- ═════════════════════════════════════════════ -->
+                    <!-- [SubRegion 3A] Features Section (左半区-55%) -->
+                    <!-- ═════════════════════════════════════════════ -->
+                    <div class="flex-[1.2] pr-2">
+                        <!-- 区块标题 -->
+                        <div class="flex items-center gap-2 mb-5">
+                            <i class="fas fa-star text-yellow-400 text-sm"></i>
+                            <span class="font-medium text-gray-800 text-sm">功能亮点</span>
+                        </div>
+
+                        <!-- 功能项网格 - Grid 2列 × 3行 -->
+                        <div class="grid grid-cols-2 gap-y-4 gap-x-3">
+
+                            <!-- Feature 1: 原画屏下载 -->
+                            <div class="flex items-start gap-3">
+                                <div class="w-11 h-11 bg-gradient-to-br from-cyan-400 to-cyan-500 rounded-lg 
+                                            flex items-center justify-center flex-shrink-0 shadow-sm">
+                                    <i class="fas fa-video text-white text-sm"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <h4 class="font-semibold text-gray-800 text-sm mb-1">原画屏下载</h4>
+                                    <p class="text-xs text-gray-500 leading-relaxed">最高支持1080P 原画质</p>
+                                </div>
+                            </div>
+
+                            <!-- Feature 2: AI 语音识别 -->
+                            <div class="flex items-start gap-3">
+                                <div class="w-11 h-11 bg-gradient-to-br from-blue-400 to-blue-500 rounded-lg 
+                                            flex items-center justify-center flex-shrink-0 shadow-sm">
+                                    <i class="fas fa-microphone-alt text-white text-sm"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <h4 class="font-semibold text-gray-800 text-sm mb-1">AI 语音识别</h4>
+                                    <p class="text-xs text-gray-500 leading-relaxed">自动提取视频语音文字</p>
+                                </div>
+                            </div>
+
+                            <!-- Feature 3: 无水印保存 -->
+                            <div class="flex items-start gap-3">
+                                <div class="w-11 h-11 bg-gradient-to-br from-yellow-400 to-orange-400 rounded-lg 
+                                            flex items-center justify-center flex-shrink-0 shadow-sm">
+                                    <i class="fas fa-image text-white text-sm"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <h4 class="font-semibold text-gray-800 text-sm mb-1">无水印保存</h4>
+                                    <p class="text-xs text-gray-500 leading-relaxed">去除水印，干净无痕</p>
+                                </div>
+                            </div>
+
+                            <!-- Feature 4: 批量下载 -->
+                            <div class="flex items-start gap-3">
+                                <div class="w-11 h-11 bg-gradient-to-br from-green-400 to-green-500 rounded-lg 
+                                            flex items-center justify-center flex-shrink-0 shadow-sm">
+                                    <i class="fas fa-download text-white text-sm"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <h4 class="font-semibold text-gray-800 text-sm mb-1">批量下载</h4>
+                                    <p class="text-xs text-gray-500 leading-relaxed">支持视频/图集批量下载</p>
+                                </div>
+                            </div>
+
+                            <!-- Feature 5: 多平台支持 -->
+                            <div class="flex items-start gap-3">
+                                <div class="w-11 h-11 bg-gradient-to-br from-indigo-400 to-purple-500 rounded-lg 
+                                            flex items-center justify-center flex-shrink-0 shadow-sm">
+                                    <i class="fas fa-th-large text-white text-sm"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <h4 class="font-semibold text-gray-800 text-sm mb-1">多平台支持</h4>
+                                    <p class="text-xs text-gray-500 leading-relaxed">覆盖主流短视频平台</p>
+                                </div>
+                            </div>
+
+                            <!-- Feature 6: 安全稳定 -->
+                            <div class="flex items-start gap-3">
+                                <div class="w-11 h-11 bg-gradient-to-br from-red-400 to-pink-500 rounded-lg 
+                                            flex items-center justify-center flex-shrink-0 shadow-sm">
+                                    <i class="fas fa-shield-alt text-white text-sm"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <h4 class="font-semibold text-gray-800 text-sm mb-1">安全稳定</h4>
+                                    <p class="text-xs text-gray-500 leading-relaxed">多重加密保障数据成功导率</p>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- 垂直分隔线 (可选) -->
+                    <div class="w-px bg-gray-200"></div>
+
+                    <!-- ═════════════════════════════════════════════ -->
+                    <!-- [SubRegion 3B] FAQ Section (右半区-45%) -->
+                    <!-- ═════════════════════════════════════════════ -->
+                    <div class="flex-[0.8] pl-2">
+                        <!-- 区块标题 -->
+                        <div class="flex items-center gap-2 mb-5">
+                            <i class="far fa-question-circle text-gray-600 text-sm"></i>
+                            <span class="font-medium text-gray-800 text-sm">常见问题</span>
+                        </div>
+
+                        <!-- FAQ列表 - 垂直堆叠 -->
+                        <div class="space-y-2">
+
+                            <!-- FAQ Item 1 -->
+                            <div class="faq-item border border-gray-200 rounded-lg overflow-hidden">
+                                <button class="w-full px-4 py-3.5 flex items-center justify-between text-left" 
+                                        onclick="toggleFaq(this)">
+                                    <span class="text-sm font-medium text-gray-700">1. 支持哪些平台？</span>
+                                    <i class="fas fa-chevron-right text-gray-400 text-xs faq-arrow"></i>
+                                </button>
+                                <div class="faq-answer hidden px-4 pb-3.5">
+                                    <p class="text-xs text-gray-600 leading-relaxed">
+                                        目前支持抖音、快手、小红书、B站等主流短视频及社交平台，持续更新中...
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- FAQ Item 2 -->
+                            <div class="faq-item border border-gray-200 rounded-lg overflow-hidden">
+                                <button class="w-full px-4 py-3.5 flex items-center justify-between text-left" 
+                                        onclick="toggleFaq(this)">
+                                    <span class="text-sm font-medium text-gray-700">2. 下载的视频有水印吗？</span>
+                                    <i class="fas fa-chevron-right text-gray-400 text-xs faq-arrow"></i>
+                                </button>
+                                <div class="faq-answer hidden px-4 pb-3.5">
+                                    <p class="text-xs text-gray-600 leading-relaxed">
+                                        本工具采用先进的去水印技术，确保您下载的视频均为无水印原画质版本。
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- FAQ Item 3 -->
+                            <div class="faq-item border border-gray-200 rounded-lg overflow-hidden">
+                                <button class="w-full px-4 py-3.5 flex items-center justify-between text-left" 
+                                        onclick="toggleFaq(this)">
+                                    <span class="text-sm font-medium text-gray-700">3. 解析失败怎么办？</span>
+                                    <i class="fas fa-chevron-right text-gray-400 text-xs faq-arrow"></i>
+                                </button>
+                                <div class="faq-answer hidden px-4 pb-3.5">
+                                    <p class="text-xs text-gray-600 leading-relaxed">
+                                        请检查链接是否正确、是否已过期，或者尝试重新获取分享链接。如问题依旧请联系客服。
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- FAQ Item 4 -->
+                            <div class="faq-item border border-gray-200 rounded-lg overflow-hidden">
+                                <button class="w-full px-4 py-3.5 flex items-center justify-between text-left" 
+                                        onclick="toggleFaq(this)">
+                                    <span class="text-sm font-medium text-gray-700">4. 批量下载如何使用？</span>
+                                    <i class="fas fa-chevron-right text-gray-400 text-xs faq-arrow"></i>
+                                </button>
+                                <div class="faq-answer hidden px-4 pb-3.5">
+                                    <p class="text-xs text-gray-600 leading-relaxed">
+                                        在解析结果页面勾选多个资源，点击「批量下载」即可同时下载所有选中内容。
+                                    </p>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════ -->
+            <!-- [Region 4] BottomBar - Sticky Bottom -->
+            <!-- ══════════════════════════════════════════════════ -->
+            <div class="sticky bottom-0 bg-white border-t border-gray-100 px-8 py-5 rounded-b-2xl 
+                 flex items-center justify-between z-10">
+                
+                <!-- 左侧: 小提示 -->
+                <div class="flex items-center gap-2 flex-1">
+                    <i class="fas fa-lightbulb text-green-500 text-sm flex-shrink-0"></i>
+                    <div class="flex items-start gap-1">
+                        <span class="font-medium text-gray-800 text-xs whitespace-nowrap">小提示</span>
+                        <span class="text-xs text-gray-500">
+                            确保分享链接已完整复制，部分平台需要复制「分享链接」而非「页面链接」哦
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 右侧: 链接组 -->
+                <div class="flex items-center gap-3 text-xs flex-shrink-0">
+                    <a href="#" class="link-gray text-gray-500 flex items-center gap-1">
+                        <i class="far fa-question-circle"></i>
+                        <span>遇到问题？</span>
+                    </a>
+                    <span class="text-gray-300">|</span>
+                    <a href="#" class="link-teal text-teal-500 font-medium">
+                        联系客服
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
     </div>
-    <button onclick="document.getElementById('modal-backdrop').style.display='none'" class="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors cursor-pointer">
-      <i class="fas fa-times text-base"></i>
-    </button>
-  </div>
 
-  <div class="px-8 pb-2 pt-5">
-    <div class="flex items-center gap-2 mb-5">
-      <i class="fas fa-bolt text-blue-500 text-sm"></i>
-      <span class="font-medium text-gray-800 text-sm">快速开始</span>
-    </div>
+    <script>
+        function toggleFaq(buttonElement) {
+            const item = buttonElement.parentElement;
+            const answer = item.querySelector('.faq-answer');
+            const arrow = buttonElement.querySelector('.faq-arrow');
+            
+            answer.classList.toggle('hidden');
+            
+            if (arrow) {
+                arrow.style.transform = answer.classList.contains('hidden') ? '' : 'rotate(90deg)';
+            }
+        }
 
-    <div class="flex items-center gap-3 mb-8">
-      <div class="flex-1 bg-teal-50/80 rounded-xl p-5 relative">
-        <div class="step-number bg-cyan-500 text-white mb-3">01</div>
-        <h3 class="font-semibold text-gray-900 text-sm mb-2">粘贴分享链接</h3>
-        <p class="text-xs text-gray-500 leading-relaxed mb-3">复制抖音、快手、小红书等平台的分享链接，粘贴到输入框中</p>
-        <p class="text-xs text-gray-400">支持短视频、图集、直播等各种内容</p>
-        <div class="absolute top-5 right-5 w-16 h-14 opacity-80">
-          <svg viewBox="0 0 64 56" fill="none"><rect x="10" y="8" width="44" height="32" rx="4" stroke="#93c5fd" stroke-width="2" fill="#eff6ff"/><path d="M22 24l8 6-8 6" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </div>
-      </div>
-
-      <div class="text-gray-300 flex-shrink-0"><i class="fas fa-chevron-right text-xs"></i></div>
-
-      <div class="flex-1 bg-indigo-50/80 rounded-xl p-5 relative">
-        <div class="step-number bg-blue-600 text-white mb-3">02</div>
-        <h3 class="font-semibold text-gray-900 text-sm mb-2">智能解析</h3>
-        <p class="text-xs text-gray-500 leading-relaxed mb-3">点击解析按钮，AI 自动识别视频内的内容</p>
-        <div class="flex gap-2">
-          <span class="inline-block px-2 py-0.5 text-[10px] rounded-full bg-indigo-100 text-indigo-600">AI 解析</span>
-          <span class="inline-block px-2 py-0.5 text-[10px] rounded-full bg-cyan-100 text-cyan-600">高清解析</span>
-          <span class="inline-block px-2 py-0.5 text-[10px] rounded-full bg-purple-100 text-purple-600">快速识别</span>
-        </div>
-        <div class="absolute top-5 right-5 w-16 h-14 opacity-80">
-          <svg viewBox="0 0 64 56" fill="none"><circle cx="28" cy="20" r="10" stroke="#a78bfa" stroke-width="2" fill="#f3e8ff"/><path d="M18 34h20v4H18z" fill="#e0e7ff"/></svg>
-        </div>
-      </div>
-
-      <div class="text-gray-300 flex-shrink-0"><i class="fas fa-chevron-right text-xs"></i></div>
-
-      <div class="flex-1 bg-violet-50/80 rounded-xl p-5 relative">
-        <div class="step-number bg-violet-600 text-white mb-3">03</div>
-        <h3 class="font-semibold text-gray-900 text-sm mb-2">预览并下载</h3>
-        <p class="text-xs text-gray-500 leading-relaxed mb-3">查看解析结果，选择想要的内容一键下载本地</p>
-        <div class="flex gap-2">
-          <span class="inline-block px-2 py-0.5 text-[10px] rounded-full bg-violet-100 text-violet-600">原画质</span>
-          <span class="inline-block px-2 py-0.5 text-[10px] rounded-full bg-purple-100 text-purple-600">无水印</span>
-          <span class="inline-block px-2 py-0.5 text-[10px] rounded-full bg-fuchsia-100 text-fuchsia-600">批量下载</span>
-        </div>
-        <div class="absolute top-5 right-5 w-16 h-14 opacity-80">
-          <svg viewBox="0 0 64 56" fill="none"><rect x="16" y="12" width="32" height="26" rx="3" stroke="#c084fc" stroke-width="2" fill="#faf5ff"/><path d="M28 22v8m4-4l-4 4-4-4" stroke="#9333ea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="px-8 pb-2">
-    <div class="flex items-center gap-2 mb-5">
-      <i class="fas fa-star text-teal-500 text-sm"></i>
-      <span class="font-medium text-gray-800 text-sm">功能亮点</span>
-    </div>
-
-    <div class="grid grid-cols-2 gap-x-6 gap-y-4 mb-8">
-      <div class="flex items-start gap-3">
-        <div class="w-9 h-9 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
-          <i class="fas fa-cloud-download-alt text-blue-500 text-sm"></i>
-        </div>
-        <div>
-          <h4 class="font-medium text-gray-900 text-sm">原画质下载</h4>
-          <p class="text-xs text-gray-500 mt-0.5">最高支持1080P 原画质</p>
-        </div>
-      </div>
-      <div class="flex items-start gap-3">
-        <div class="w-9 h-9 rounded-lg bg-indigo-50 flex items-center justify-center flex-shrink-0">
-          <i class="fas fa-brain text-indigo-500 text-sm"></i>
-        </div>
-        <div>
-          <h4 class="font-medium text-gray-900 text-sm">AI 语音识别</h4>
-          <p class="text-xs text-gray-500 mt-0.5">自动提取视频语音文字</p>
-        </div>
-      </div>
-      <div class="flex items-start gap-3">
-        <div class="w-9 h-9 rounded-lg bg-yellow-50 flex items-center justify-center flex-shrink-0">
-          <i class="fas fa-water text-yellow-500 text-sm"></i>
-        </div>
-        <div>
-          <h4 class="font-medium text-gray-900 text-sm">无水印保存</h4>
-          <p class="text-xs text-gray-500 mt-0.5">去除水印、干净无残留</p>
-        </div>
-      </div>
-      <div class="flex items-start gap-3">
-        <div class="w-9 h-9 rounded-lg bg-green-50 flex items-center justify-center flex-shrink-0">
-          <i class="fas fa-download text-green-500 text-sm"></i>
-        </div>
-        <div>
-          <h4 class="font-medium text-gray-900 text-sm">批量下载</h4>
-          <p class="text-xs text-gray-500 mt-0.5">支持图集/相册批量下载</p>
-        </div>
-      </div>
-      <div class="flex items-start gap-3">
-        <div class="w-9 h-9 rounded-lg bg-cyan-50 flex items-center justify-center flex-shrink-0">
-          <i class="fas fa-layer-group text-cyan-500 text-sm"></i>
-        </div>
-        <div>
-          <h4 class="font-medium text-gray-900 text-sm">多平台支持</h4>
-          <p class="text-xs text-gray-500 mt-0.5">覆盖主流短视频平台</p>
-        </div>
-      </div>
-      <div class="flex items-start gap-3">
-        <div class="w-9 h-9 rounded-lg bg-red-50 flex items-center justify-center flex-shrink-0">
-          <i class="fas fa-shield-alt text-red-500 text-sm"></i>
-        </div>
-        <div>
-          <h4 class="font-medium text-gray-900 text-sm">安全稳定</h4>
-          <p class="text-xs text-gray-500 mt-0.5">多重加密保障解析成功率高</p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="px-8 pb-7">
-    <div class="flex items-center gap-2 mb-5">
-      <i class="far fa-question-circle text-gray-500 text-sm"></i>
-      <span class="font-medium text-gray-800 text-sm">常见问题</span>
-    </div>
-
-    <div class="space-y-3">
-      <details class="group border border-gray-200 rounded-lg overflow-hidden">
-        <summary class="flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-gray-50 transition-colors select-none">
-          <span class="text-sm text-gray-700"><span class="font-medium text-gray-900 mr-2">1.</span>支持哪些平台？</span>
-          <i class="fas fa-chevron-down text-xs text-gray-400 group-open:rotate-180 transition-transform"></i>
-        </summary>
-        <div class="px-4 pb-3 text-xs text-gray-600 leading-relaxed border-t border-gray-100 bg-gray-50/50">
-          目前支持抖音、快手、小红书、B站等热门短视频与图文平台。
-        </div>
-      </details>
-
-      <details class="group border border-gray-200 rounded-lg overflow-hidden">
-        <summary class="flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-gray-50 transition-colors select-none">
-          <span class="text-sm text-gray-700"><span class="font-medium text-gray-900 mr-2">2.</span>下载后视频有水印吗？</span>
-          <i class="fas fa-chevron-down text-xs text-gray-400 group-open:rotate-180 transition-transform"></i>
-        </summary>
-        <div class="px-4 pb-3 text-xs text-gray-600 leading-relaxed border-t border-gray-100 bg-gray-50/50">
-          本工具提供无水印的高清版本下载，去除平台水印。
-        </div>
-      </details>
-
-      <details class="group border border-gray-200 rounded-lg overflow-hidden">
-        <summary class="flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-gray-50 transition-colors select-none">
-          <span class="text-sm text-gray-700"><span class="font-medium text-gray-900 mr-2">3.</span>解析失败怎么办？</span>
-          <i class="fas fa-chevron-down text-xs text-gray-400 group-open:rotate-180 transition-transform"></i>
-        </summary>
-        <div class="px-4 pb-3 text-xs text-gray-600 leading-relaxed border-t border-gray-100 bg-gray-50/50">
-          请检查链接是否正确、链接是否已失效或该视频被屏蔽重新解析。
-        </div>
-      </details>
-
-      <details class="group border border-gray-200 rounded-lg overflow-hidden">
-        <summary class="flex items-center justify-between px-4 py-3 cursor-pointer hover:bg-gray-50 transition-colors select-none">
-          <span class="text-sm text-gray-700"><span class="font-medium text-gray-900 mr-2">4.</span>能下载超清如何使用？</span>
-          <i class="fas fa-chevron-down text-xs text-gray-400 group-open:rotate-180 transition-transform"></i>
-        </summary>
-        <div class="px-4 pb-3 text-xs text-gray-600 leading-relaxed border-t border-gray-100 bg-gray-50/50">
-          在解析结果页面选择"原画质"，即可获取到超高清版本。如仍需帮助可联系客服。
-        </div>
-      </details>
-    </div>
-  </div>
-
-  <div class="sticky bottom-0 bg-white rounded-b-xl px-8 py-4 border-t border-gray-100 flex items-center justify-end gap-3">
-    <button onclick="document.getElementById('modal-backdrop').style.display='none'" class="px-4 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer">
-      遇到问题？
-    </button>
-    <button onclick="document.getElementById('modal-backdrop').style.display='none'" class="px-5 py-2 text-sm text-white bg-teal-600 hover:bg-teal-700 rounded-lg transition-colors cursor-pointer font-medium">
-      联系客服
-    </button>
-  </div>
-
-</div>
-</div>
+        function closeModal() {
+            document.getElementById('modal-overlay').style.display = 'none';
+        }
+    </script>
 
 </body>
 </html>

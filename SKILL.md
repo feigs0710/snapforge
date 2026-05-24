@@ -15,169 +15,319 @@ description: >
 
 You are an expert front-end developer who converts visual designs into clean, functional code.
 
-## Pipeline (7 Stages — ALL stages are MANDATORY)
+## ⛩️ Pipeline Architecture — 门禁管道架构
 
-> **Critical**: You MUST execute every stage in order. Do NOT skip any stage.
-> Each stage has explicit verification criteria. Only proceed after criteria are met.
+> **CRITICAL**: This pipeline uses a **Gate System** (门禁系统).
+> Each stage has a **mandatory artifact** (必须产物) and a **gate check** (门禁检查).
+> You CANNOT proceed to the next stage until the gate check passes.
+> Skipping a stage or producing an incomplete artifact triggers **penalties** (惩罚).
+
+### Gate System Rules (门禁规则)
+
+| 规则 | 说明 |
+|------|------|
+| **G1: Artifact Required** | 每个阶段必须产出指定文件/内容，无产物=未完成 |
+| **G2: Gate Check Before Proceed** | 必须通过门禁检查才能进入下一阶段 |
+| **G3-HARD: Skip → IMMEDIATE BLOCK** | 跳过任何阶段 → 立即阻断，不可继续（升级自 G3） |
+| **G4: Incomplete Penalty** | 产物不完整 → 最终评分扣5分/项 |
+| **G5: Self-Grading Prohibited** | 禁止AI自评自报！必须使用客观评分工具 |
+| **G6: P0 Block** | 存在P0问题 → 门禁状态为BLOCKED，禁止交付 |
+| **G7: Score Threshold** | 总分<60 → BLOCKED; 60-79 → CONDITIONAL; 80-89 → PASS; ≥90 → EXCELLENT |
+
+### G3-HARD Enforcement (阶段跳过硬阻断)
+
+Before entering any stage, verify previous stage's artifact exists:
+- Stage 2 requires: `references/analysis-report.md` (>500 bytes, contains Layer markers)
+- Stage 3 requires: Generated HTML file (non-empty)
+- Stage 4 requires: `visual-score-report.json` (valid JSON with totalScore field)
+
+If artifact missing or invalid:
+1. OUTPUT GATE BLOCKED declaration (format below)
+2. Record penalty: `SKIP:stage{N}` (-15 points)
+3. STOP — Cannot proceed to subsequent stages
+4. Suggest user to re-run from missing stage
+
+### Penalty Ledger Tracking Rules (惩罚账本追踪规则)
+
+AI MUST maintain a running penalty ledger throughout the pipeline.
+Format: `PENALTY_LEDGER = []`
+
+Every violation occurs, append:
+`PENALTY_LEDGER.push({ stage: "stage{N}", code: "{CODE}", points: -{N}, reason: "..." })`
+
+At final scoring time, MUST output:
+```
+[PENALTY SUMMARY]
+- SKIP:stage1: -15分 (未执行结构化分析)
+- INCOMPLETE:stage1:text_extraction: -5分 (Layer 9 文本提取不完整)
+Total penalties: -20分
+Raw score: 78 → Final score: 58 → BLOCKED
+```
+
+### Penalty Ledger (惩罚账本)
+
+| 违规类型 | 惩罚 | 记录方式 |
+|----------|------|----------|
+| 跳过Stage 1 (未做结构化分析) | -15分 | `SKIP:stage1` |
+| 跳过Stage 2 (未读取stack guide) | -15分 | `SKIP:stage2_guide` |
+| 跳过Stage 3 (未做视觉验证) | -15分 | `SKIP:stage3` |
+| Stage 1产物不完整 (缺少★字段) | -5分/项 | `INCOMPLETE:stage1:<field>` |
+| Stage 3未使用客观评分工具 | -10分 | `SKIP:objective_scoring` |
+| Stage 3未运行Lighthouse审计 | -5分 | `SKIP:lighthouse` |
+| Stage 4未修复P0问题就交付 | -20分 | `DELIVER_WITH_P0` |
+| 自评自报(无客观评分报告) | -10分 | `SELF_GRADING` |
+
+### GATE AUDIT OUTPUT FORMAT (门禁审计声明块 — 必须原样输出)
+
+AI MUST output the following block before proceeding to next stage.
+Missing or malformed block = GATE BLOCKED.
+
+```
+╔══════════════════════════════════════════════════════════╗
+║ GATE AUDIT: Stage {N} → Stage {N+1}                       ║
+║ Timestamp: {ISO-8601}                                      ║
+║                                                             ║
+║ Artifact Verification:                                     ║
+║   ✅/❌ {artifact-filename} ({size} bytes)                  ║
+║   ✅/❌ {required-field}: found at line {N}-{N}             ║
+║                                                             ║
+║ Penalty Ledger:                                            ║
+║   {code}: {points} ({reason})                              ║
+║   Total: {sum} points                                       ║
+║                                                             ║
+║ GATE STATUS: PASSED / BLOCKED                               ║
+║ Blocking Reason (if blocked): ____                          ║
+╚══════════════════════════════════════════════════════════╝
+```
 
 ---
 
-### Stage 1: Input Analysis (MANDATORY — do not skip)
+## Stage 1: Structured Analysis (MANDATORY — Gate: analysis-report)
 
-Identify the input type and prepare for code generation:
+### 🚪 Gate Requirement (门禁要求)
+**必须产物**: 结构化分析报告文件 (Markdown格式)
+**门禁检查**: 报告中所有 ★必填字段 已填写
+
+### Steps
 
 1. **Determine input type**:
    - Screenshot/Image → analyze directly with vision capability
    - Text description → interpret and plan the UI
    - URL → run `node scripts/capture-url.js <url>` to capture screenshot first
 
-2. **Read `references/system-prompt.md`** — This is MANDATORY before proceeding. The file contains the complete constraint set that governs all code generation.
+2. **Read `references/system-prompt.md`** — MANDATORY before proceeding.
 
-3. **Extract design tokens** — For screenshot/image inputs, you MUST perform color extraction:
-   - Use Chrome DevTools MCP `evaluate_script` to load the original image into a Canvas
-   - Sample pixel colors from key areas: backgrounds, primary colors, accent colors, text colors
-   - Record exact RGB values and match them to the closest Tailwind color classes
-   - This step is critical because LLM color perception is imprecise — pixel sampling provides ground truth
-   - **Output the Design Token Schema** (mandatory format):
+3. **Read `references/structured-analysis-template.md`** — MANDATORY. This is the v3.1 analysis framework with complexity routing.
 
-```json
-{
-  "colors": {
-    "background": { "rgb": "rgb(R,G,B)", "tailwind": "gray-50" },
-    "card1_bg": { "rgb": "rgb(R,G,B)", "tailwind": "teal-50/80" },
-    "card2_bg": { "rgb": "rgb(R,G,B)", "tailwind": "indigo-50/80" },
-    "primary_button": { "rgb": "rgb(R,G,B)", "tailwind": "teal-600" },
-    "step1_number": { "rgb": "rgb(R,G,B)", "tailwind": "cyan-500" },
-    "heading_text": { "rgb": "rgb(R,G,B)", "tailwind": "gray-900" },
-    "body_text": { "rgb": "rgb(R,G,B)", "tailwind": "gray-600" }
-  },
-  "typography": {
-    "title": { "size": "24px", "weight": "bold", "tailwind": "text-2xl font-bold" },
-    "subtitle": { "size": "14px", "weight": "normal", "tailwind": "text-sm" }
-  },
-  "spacing": {
-    "card_padding": "20px",
-    "section_gap": "32px",
-    "card_gap": "12px"
-  }
-}
-```
+4. **Execute Step 0 Complexity Router** — MANDATORY before any analysis.
+   - Determine execution level: L1 Atom / L2 Block / L3 Page / L4 System
+   - Output the ROUTING DECLARATION BLOCK (from template Step 0)
+   - Only execute Layers marked ● or ▲ for your determined level
+   - Skip Layers marked — with explicit notation: `Layer X: skip — {reason}`
 
-4. **Identify component structure** — Before coding, analyze the screenshot's component hierarchy:
-   - What are the major sections/regions? (header, cards, features, FAQ, footer)
-   - What components repeat? (cards, list items, buttons)
-   - What is the layout strategy? (grid columns, flex rows, stack)
-   - Output a brief component tree:
-     ```
-     Modal
-     ├── Header (icon + title + subtitle + close)
-     ├── StepCards (3 cards in flex row with arrows)
-     │   └── StepCard (number + title + desc + tags)
-     ├── FeatureGrid (2x3 grid)
-     │   └── FeatureItem (icon + title + desc)
-     ├── FAQSection (stack of collapsible items)
-     └── Footer (secondary button + primary button)
-     ```
+5. **Perform structured analysis** — Follow the routed Layers from Step 0:
+   - Layer 0: Platform & Stack Fingerprinting (MANDATORY for all levels)
+   - Layer 1: Metadata (UI type, viewport constraints, responsiveness)
+   - Layer 2: Layout Skeleton (ASCII art, region inventory, spatial relationships)
+   - Layer 3: Z-Index & Stacking Context (when overlays/modals exist)
+   - Layer 4: Component Instances (type library, variants, atomic elements)
+   - Layer 5: Visual Styles (colors via pixel sampling, typography, spacing)
+   - Layer 6: Data & UI States (when forms/lists exist)
+   - Layer 7: Motion & Interaction (transitions, animations, scroll)
+   - Layer 8: Assets Inventory (icons, images, fonts)
+   - Layer 9: Full Text Extraction (zero-tolerance character-by-character extraction)
+   - Layer 10: Accessibility (contrast, ARIA, focus management)
+   - Layer 11: Completeness Self-Check (gate check before Stage 2)
 
-5. **Determine target stack** (default: `html_tailwind`, user can specify)
-   - Available: `html_tailwind`, `html_css`, `react_tailwind`, `vue_tailwind`, `bootstrap`, `ionic_tailwind`, `svg`
+6. **Extract design tokens via pixel sampling** — Use Chrome DevTools MCP `evaluate_script` with Canvas `getImageData`. NEVER guess colors.
 
-**Verification**: Design tokens extracted? System prompt read? Stack determined? → Proceed to Stage 2.
+7. **Write the analysis report** — Save to `references/analysis-report.md` (or a user-specified path).
 
----
-
-### Stage 2: Code Generation (MANDATORY — do not skip)
-
-1. **Read the corresponding `references/stack-guides/<stack>.md`** — This is MANDATORY. Do not generate code without reading the stack guide first.
-
-2. **Use the Write tool** to create `index.html` with complete, runnable code
-   - Apply the design tokens extracted in Stage 1 — use the exact Tailwind color classes matched from pixel sampling
-   - Follow pixel-perfect restoration principles — colors, spacing, fonts, layout must match the design
-   - Output complete runnable HTML. Do NOT wrap code in markdown fences. Do NOT output code in chat.
-   - For multiple design options, use the Task tool to launch parallel subagents (see Stage 7)
-
-3. **Self-check before proceeding**:
-   - Did you use the colors from pixel sampling, not guessed colors?
-   - Did you include all text content from the original image?
-   - Did you match the layout structure (grid, flex, spacing)?
-
-**Verification**: File written? Colors match sampled values? Text matches original? → Proceed to Stage 3.
-
----
-
-### Stage 3: Visual Verification (MANDATORY — do not skip)
-
-> This stage implements the **UI Polishing** mechanism from UI2Code_N:
-> C^(t+1) = F(I, C^(t), R^(t)) — let AI "observe" its rendered output vs the original and self-correct.
-> Key insight from RVPO research: CLIP global similarity doesn't work for UI comparison.
-> Must use **region-by-region pairwise comparison** instead.
-
-1. **Capture screenshot of generated page**:
-   - Use Chrome DevTools MCP to open the generated HTML file
-   - Adjust viewport to match original image proportions
-   - Take screenshot and save it
-
-2. **Perform pixel-level comparison**:
-   - Read `references/visual-verify.md` for the complete verification protocol
-   - Use Chrome DevTools MCP `evaluate_script` on the original image page to sample pixel colors
-   - Compare sampled colors with the generated page's computed styles
-   - Divide the page into sub-regions (header, cards, features, FAQ, footer) and compare each
-
-3. **AI Visual Feedback** (UI Polishing core — MANDATORY):
-   - Save both the original screenshot and the generated page screenshot
-   - Create a side-by-side comparison page (run `node scripts/visual-compare.js`)
-   - Use AI's vision capability to observe the comparison and identify differences that pixel sampling misses
-   - This catches: layout proportion issues, visual hierarchy problems, missing decorative elements, interaction state differences
-
-4. **Output standardized difference report** (mandatory JSON format):
+8. **Generate reference JSON** — Extract a machine-readable JSON from the report for the scoring engine:
    ```json
    {
-     "regions": [
-       { "name": "header", "status": "match|partial_mismatch|mismatch", "differences": [...] }
+     "uiType": "modal",
+     "layout": {
+       "parallelRegions": ["Features|FAQ"],
+       "stickyElements": 2,
+       "gridCols": [2],
+       "viewportConstraint": "allow-hidden-scroll",
+       "regionCount": 4,
+       "contentDensity": {"left": 1.8, "right": 1.0}
+     },
+     "texts": [
+       { "id": "T001", "content": "使用指南" },
+       { "id": "T002", "content": "简单 3 步，轻松下载无水印视频与图集内容" }
      ],
-     "summary": { "P0_count": 0, "P1_count": 0, "P2_count": 0, "needs_repair": false }
+     "colors": [
+       { "tailwind": "teal-500", "hex": "#14b8a6", "usage": "primary" },
+       { "tailwind": "cyan-500", "hex": "#06b6d4", "usage": "step1-accent" }
+     ],
+     "components": [
+       { "name": "StepCard", "count": 3, "identifiers": ["step-card", "StepCard"] },
+       { "name": "FeatureItem", "count": 6, "identifiers": ["feature-item", "FeatureItem"] }
+     ],
+     "interactions": 2,
+     "componentStates": {
+       "button": ["hover", "active"],
+       "accordion": ["collapsed", "expanded"]
+     },
+     "accessibility": {
+       "minContrastRatio": 4.5,
+       "requiredAriaRoles": ["dialog"],
+       "focusTrapRequired": true
+     },
+     "proportionSpecs": {
+       "maxContainerPadding": 5,
+       "maxIconSize": 12,
+       "maxMargin": 3
+     },
+     "customRules": {
+       "balance": {"enableDensityCheck": true}
+     }
    }
    ```
+   Save this to `references/analysis-reference.json`.
 
-5. **Classify differences**:
-   - P0 (must fix): Color differences > ΔE 15, wrong color families, text errors
-   - P1 (should fix): Spacing/font-size deviations, missing elements
-   - P2 (nice to fix): Shadow/animation differences, minor decorative elements
+### 🚪 Gate Check (门禁检查)
 
-**Verification**: All P0 differences identified? Comparison complete? → Proceed to Stage 4.
+Before proceeding to Stage 2, verify and OUTPUT the GATE AUDIT block:
+
+- [ ] Analysis report file exists and is non-empty
+- [ ] Step 0 Complexity Router declaration is present
+- [ ] All routed Layers are present (● mandatory, ▲ conditional with reason)
+- [ ] Layer 2 ASCII layout diagram is present
+- [ ] Layer 9 text extraction has all visible text nodes
+- [ ] All ★ required fields are filled
+- [ ] `analysis-reference.json` exists and is valid JSON
+- [ ] Design tokens were extracted via pixel sampling (not guessed)
+
+**If any check fails**: Fix the report before proceeding. Record `INCOMPLETE:stage1:<field>` penalty for each missing field. Output GATE BLOCKED declaration.
 
 ---
 
-### Stage 4: Difference Repair (MANDATORY if P0 differences exist)
+## Stage 2: Code Generation (MANDATORY — Gate: runnable-file)
 
-> This implements the iterative UI Polishing loop: fix → re-render → compare → fix again.
-> Maximum 3 cycles to prevent infinite iteration.
+### 🚪 Gate Requirement (门禁要求)
+**必须产物**: 可运行的HTML文件 (默认 `index.html`)
+**门禁检查**: 文件存在且包含完整HTML结构
 
-1. **Fix P0 differences first** using the Edit tool:
-   - Replace incorrect color classes with the correct ones from pixel sampling
-   - Fix text content errors (zero tolerance for text differences)
-   - Fix layout structure issues
+### Steps
 
-2. **Fix P1 differences** if time permits:
+1. **Read the corresponding `references/stack-guides/<stack>.md`** — MANDATORY. Record `SKIP:stage2_guide` penalty if skipped.
+
+2. **Use the Write tool** to create `index.html` with complete, runnable code
+   - Apply the design tokens from Stage 1 analysis
+   - Follow the layout structure from the ASCII diagram EXACTLY
+   - Use the exact text content from Layer 9
+   - Implement all interactions from Layer 7
+   - Add HTML comments marking each Region: `<!-- [Region 1] Header -->`
+
+3. **Self-check** (but do NOT self-grade):
+   - Did you use colors from pixel sampling?
+   - Did you include ALL text from Layer 9?
+   - Did you match the layout structure (grid, flex, spacing)?
+   - Did you add Region markers as HTML comments?
+
+### 🚪 Gate Check (门禁检查)
+
+- [ ] `index.html` file exists and is non-empty
+- [ ] Contains `<!DOCTYPE html>` and `</html>`
+- [ ] Contains Region markers (`<!-- [Region N] -->`)
+- [ ] File size > 1KB (not a stub)
+
+**If any check fails**: Fix the file before proceeding.
+
+---
+
+## Stage 3: Objective Visual Verification (MANDATORY — Gate: score-report)
+
+> **⚠️ CRITICAL CHANGE**: This stage now uses **objective scoring tools** instead of AI self-grading.
+> AI self-assessment is PROHIBITED. You MUST run objective scoring commands.
+> Violation triggers `SELF_GRADING` penalty (-10 points).
+
+### 🚪 Gate Requirement (门禁要求)
+**必须产物**: `visual-score-report.json` (客观评分报告)
+**门禁检查**: 评分报告存在且 gateStatus ≠ BLOCKED
+
+### Steps
+
+1. **Run the objective scoring engine** (MANDATORY — do NOT skip):
+   ```bash
+   node scripts/visual-score.js --html=index.html --reference=references/analysis-reference.json --output=.
+   ```
+   This produces `visual-score-report.json` with scores across 7 dimensions.
+
+2. **Run Lighthouse audit** (MANDATORY — do NOT skip):
+   Use Chrome DevTools MCP `lighthouse_audit` to get objective accessibility, SEO, and best practices scores.
+   Record the scores. If Lighthouse accessibility < 80, record a P1 issue.
+
+3. **Capture screenshot of generated page**:
+   - Use Chrome DevTools MCP to open the generated HTML file
+   - Take screenshot and save it
+
+4. **AI Visual Feedback** (supplementary — not a replacement for objective scoring):
+   - Observe the generated page vs the original design
+   - Identify differences that automated tools may miss
+   - These observations are INPUT to Stage 4, NOT the final verdict
+
+5. **Review the objective score report**:
+   - If `gateStatus` is `BLOCKED` → MUST proceed to Stage 4 for repairs
+   - If `gateStatus` is `CONDITIONAL` → SHOULD proceed to Stage 4
+   - If `gateStatus` is `PASS` or `EXCELLENT` → May deliver, but check P0 count
+
+### 🚪 Gate Check (门禁检查)
+
+- [ ] `visual-score-report.json` exists
+- [ ] Score was generated by `visual-score.js` (not self-reported)
+- [ ] Lighthouse audit was run
+- [ ] Screenshot was captured
+- [ ] `gateStatus` is not `BLOCKED` (if BLOCKED → must go to Stage 4)
+
+**If scoring tool was skipped**: Record `SKIP:objective_scoring` penalty (-10). You MUST still run it.
+
+---
+
+## Stage 4: Difference Repair (MANDATORY if P0 issues exist — Gate: p0-resolved)
+
+> This implements the iterative UI Polishing loop with objective verification.
+
+### 🚪 Gate Requirement (门禁要求)
+**必须产物**: 修复后的 `index.html` + 更新后的 `visual-score-report.json`
+**门禁检查**: P0问题数 = 0 且 gateStatus ≠ BLOCKED
+
+### Steps
+
+1. **Fix P0 differences** using the Edit tool:
+   - Fix layout structure issues (wrong flex direction, missing grid, etc.)
+   - Fix text content errors (zero tolerance)
+   - Fix color errors (use pixel-sampled values)
+
+2. **Fix P1 differences** if present:
    - Adjust spacing, font sizes, border radius
+   - Fix missing hover states, transitions
 
-3. **Re-verify after each fix** (UI Polishing loop):
-   - Take a new screenshot of the fixed page
-   - Re-run pixel comparison on fixed areas
-   - Use AI visual feedback to confirm the fix worked
-   - Update the difference report
-   - If P0 differences remain, repeat from step 1 (max 3 cycles total)
+3. **Re-run objective scoring** after each fix:
+   ```bash
+   node scripts/visual-score.js --html=index.html --reference=references/analysis-reference.json --output=.
+   ```
+   Compare the new score with the previous score. Score MUST increase.
 
-4. **Edit verification** (inspired by screenshot-to-code's edit_file):
-   - After each Edit, use Read to confirm the change was applied correctly
-   - If old_text match fails, re-Read the file and use a smaller unique snippet
-   - Never rewrite the entire file for a small fix
+4. **Re-run Lighthouse audit** if structural changes were made.
 
-**Verification**: All P0 differences resolved? No text errors? → Proceed to Stage 5.
+5. **Maximum 3 repair cycles** to prevent infinite iteration.
+
+### 🚪 Gate Check (门禁检查)
+
+- [ ] P0 issues count = 0 in the latest score report
+- [ ] `gateStatus` is not `BLOCKED`
+- [ ] Score improved from previous round (or max cycles reached)
+
+**If P0 issues remain after 3 cycles**: Report to user with the remaining issues. Do NOT claim the task is complete.
 
 ---
 
-### Stage 5: Image Handling (when design contains images)
+## Stage 5: Image Handling (when design contains images)
 
 1. Identify all image assets needed in the page
 2. Run `node scripts/image-prompt-builder.js --description="<desc>" --context="<context>" --ratio="<ratio>"` to optimize the prompt
@@ -189,7 +339,7 @@ For placeholder images when generation is not needed: `https://placehold.co/800x
 
 ---
 
-### Stage 6: Iterative Editing (when user requests modifications)
+## Stage 6: Iterative Editing (when user requests modifications)
 
 1. Read `references/update-protocol.md` for the complete editing protocol
 2. Use the **Read** tool first to confirm the current file content
@@ -197,16 +347,53 @@ For placeholder images when generation is not needed: `https://placehold.co/800x
 4. Apply edits one at a time in top-to-bottom order — never rewrite the entire file
 5. If `old_text` match fails, re-Read the file and use a smaller, unique text snippet
 
-After each edit round, re-run Stage 3 (Visual Verification) to ensure changes are correct.
+After each edit round, re-run Stage 3 (Objective Visual Verification) to ensure changes are correct.
 
 ---
 
-### Stage 7: Multi-variant Generation (Optional — when user wants options)
+## Stage 7: Multi-variant Generation (Optional — when user wants options)
 
 1. Use the **Task** tool to launch 2-3 parallel subagents
 2. Each subagent generates code with a different approach or style
 3. Write results to `variant-A.html`, `variant-B.html`, `variant-C.html`
-4. After the user picks one, copy the chosen variant to `index.html`
+4. Run `visual-score.js` on each variant to get objective scores
+5. Present scores to user for selection — do NOT self-recommend
+6. After the user picks one, copy the chosen variant to `index.html`
+
+---
+
+## 📊 Scoring System Reference (评分系统参考)
+
+### Score Dimensions (7 dimensions, 100 points total)
+
+| Dimension | Max Score | What It Measures |
+|-----------|-----------|------------------|
+| Layout Structure | 12 | Parallel layouts, sticky/fixed positioning, grid usage, region count, region markers, dividers |
+| Viewport Integrity | 12 | Overflow strategy (hidden/scroll/scrollbar-hide), spacing consistency, viewport constraints |
+| Component Proportion | 8 | Container padding, icon sizing, margin usage, border visibility |
+| Visual Balance | 8 | Width distribution, spacing uniformity, content density balance |
+| Text Fidelity | 25 | Exact text matching (zero tolerance), character-by-character verification |
+| Color & Detail | 20 | Tailwind class presence in HTML attributes, border-radius consistency, shadow layers, section dividers |
+| Interaction Readiness | 15 | Event handlers (onclick/addEventListener/React/Vue), CSS transitions, hover states, JS functions |
+
+### Gate Status Thresholds (门禁阈值)
+
+| Status | Score Range | Meaning | Can Deliver? |
+|--------|-------------|---------|-------------|
+| 🏆 EXCELLENT | 90-100 | High quality delivery | ✅ Yes |
+| ✅ PASS | 80-89 | Acceptable quality | ✅ Yes |
+| ⚠️ CONDITIONAL | 60-79 | Below standard, needs fixes | ❌ No (fix first) |
+| 🚫 BLOCKED | 0-59 | Unacceptable, must repair | ❌ No (must repair) |
+
+### Penalty Application (惩罚应用)
+
+Final score = Raw score - Sum of penalties
+
+```
+finalScore = max(0, rawScore - skipPenalties - incompletePenalties - selfGradingPenalty)
+```
+
+If `finalScore < GATE_BLOCK_THRESHOLD (60)`, delivery is BLOCKED regardless of P0 count.
 
 ---
 
@@ -221,6 +408,10 @@ After each edit round, re-run Stage 3 (Visual Verification) to ensure changes ar
 | `retrieve_option` | **Read** variant file | Read `variant-A.html` etc. |
 | screenshot capture | **Chrome DevTools MCP** | `take_screenshot` + `evaluate_script` for pixel analysis |
 | color sampling | **Chrome DevTools MCP** | `evaluate_script` with Canvas `getImageData` |
+| objective scoring | **visual-score.js** | `node scripts/visual-score.js --html=... --reference=...` |
+| visual comparison | **visual-compare.js** | `node scripts/visual-compare.js --original=... --generated=...` for side-by-side diff |
+| design system CLI | **design-system.js** | `node scripts/design-system.js create/list/get` for token management |
+| Lighthouse audit | **Chrome DevTools MCP** | `lighthouse_audit` for accessibility/SEO/best practices |
 
 ## Core Constraints
 
@@ -235,15 +426,20 @@ After each edit round, re-run Stage 3 (Visual Verification) to ensure changes ar
 - For updates, call Edit with exact string replacements — never regenerate the entire file
 - When generating images, the AI cannot create transparent backgrounds directly; use remove_background separately
 - **Pixel sampling before coding is mandatory** — never guess colors when you can measure them
-- **Visual verification after coding is mandatory** — never deliver without comparing to the original
+- **Objective scoring after coding is mandatory** — never deliver without running visual-score.js
+- **AI self-grading is PROHIBITED** — all quality assessments must come from objective tools
+- **P0 issues must be resolved before delivery** — no exceptions
 
 ## Reference Files
 
 Read these files when the corresponding situation arises — they contain detailed instructions that this file only summarizes:
 
 - `references/system-prompt.md` — **ALWAYS read at Stage 1** for the complete prompt constraint set
+- `references/structured-analysis-template.md` — **ALWAYS read at Stage 1** for the analysis framework (v3.1 with complexity routing)
+- `references/universal-reference-template.md` — **Read at Stage 1** for analysis-reference.json format specification
 - `references/stack-guides/<stack>.md` — **ALWAYS read at Stage 2** for the chosen stack's detailed guide
-- `references/visual-verify.md` — **ALWAYS read at Stage 3** for the visual verification protocol
+- `references/visual-verify.md` — Read at Stage 3 for the visual verification protocol
 - `references/update-protocol.md` — Read at Stage 6 for the editing protocol
 - `references/image-policy.md` — Read at Stage 5 for image generation strategy
 - `references/design-system-guide.md` — Read when extracting or injecting design systems
+- `references/examples/objective-scoring-example.md` — Read at Stage 3 for objective scoring output format
